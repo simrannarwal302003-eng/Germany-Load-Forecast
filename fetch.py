@@ -5,6 +5,13 @@ import requests
 
 BASE_URL = "https://www.smard.de/app/chart_data"
 
+# SMARD's number for each data series we use
+SERIES = {
+    "load": 410,  # total electricity consumption (Netzlast)
+    "solar": 4068,  # solar generation
+    "wind_onshore": 4067,  # onshore wind generation
+}
+
 
 def get_week_starts(series_id, region="DE"):
     """Return the start time (in milliseconds) of every week SMARD has data for."""
@@ -33,9 +40,31 @@ def get_week(series_id, week_start, region="DE"):
     return parse_series(response.json())
 
 
+def get_range(series_id, start, end, region="DE"):
+    """Download all hourly values between two datetimes."""
+    start_ms = start.timestamp() * 1000
+    end_ms = end.timestamp() * 1000
+    one_week_ms = 7 * 24 * 60 * 60 * 1000
+    rows = []
+    for week_start in get_week_starts(series_id, region):
+        if week_start + one_week_ms < start_ms or week_start > end_ms:
+            continue
+        for time, value in get_week(series_id, week_start, region):
+            if start <= time <= end:
+                rows.append((time, value))
+    return rows
+
+
 if __name__ == "__main__":
-    weeks = get_week_starts(410)
-    rows = get_week(410, weeks[-2])
-    for time, value in rows[:5]:
-        print(time, value)
-    print(f"{len(rows)} hours")
+    from pathlib import Path
+
+    import pandas as pd
+
+    end = datetime.now(timezone.utc)
+    start = datetime(end.year - 1, end.month, end.day, tzinfo=timezone.utc)
+    rows = get_range(SERIES["load"], start, end)
+    table = pd.DataFrame(rows, columns=["time", "load_mwh"])
+    Path("data").mkdir(exist_ok=True)
+    table.to_csv("data/load.csv", index=False)
+    print(table.head())
+    print(f"Saved {len(table)} hours to data/load.csv")
