@@ -1,5 +1,5 @@
 """Download hourly electricity data from SMARD (Bundesnetzagentur | SMARD.de)."""
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import requests
 
@@ -27,7 +27,7 @@ def parse_series(data):
     for timestamp_ms, value in data["series"]:
         if value is None:
             continue
-        time = datetime.fromtimestamp(timestamp_ms / 1000, tz=timezone.utc)
+        time = datetime.fromtimestamp(timestamp_ms / 1000, tz=UTC)
         rows.append((time, value))
     return rows
 
@@ -60,8 +60,8 @@ if __name__ == "__main__":
 
     import pandas as pd
 
-    end = datetime.now(timezone.utc)
-    start = datetime(end.year - 1, end.month, end.day, tzinfo=timezone.utc)
+    end = datetime.now(UTC)
+    start = datetime(end.year - 1, end.month, end.day, tzinfo=UTC)
     rows = get_range(SERIES["load"], start, end)
     table = pd.DataFrame(rows, columns=["time", "load_mwh"])
     Path("data").mkdir(exist_ok=True)
