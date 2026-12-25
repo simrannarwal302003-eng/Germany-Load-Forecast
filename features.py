@@ -12,6 +12,13 @@ def load_series(conn, series="load"):
     return table.set_index("ts")
 
 
+def load_csv(path="data/load.csv"):
+    """Read the CSV written by fetch.py, for when the database is not running."""
+    table = pd.read_csv(path).rename(columns={"time": "ts", "load_mwh": "load"})
+    table["ts"] = pd.to_datetime(table["ts"], utc=True)
+    return table.set_index("ts")
+
+
 def add_features(table):
     """Add calendar columns. Expects one row per hour, indexed by UTC time."""
     out = table.asfreq("h")  # makes missing hours visible as empty rows
@@ -22,4 +29,6 @@ def add_features(table):
     out["weekday"] = local.day_of_week
     out["month"] = local.month
     out["holiday"] = [int(day in de_holidays) for day in local.date]
+    out["lag_24h"] = out["load"].shift(24)  # same hour yesterday
+    out["lag_168h"] = out["load"].shift(168)  # same hour last week
     return out
