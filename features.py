@@ -2,6 +2,8 @@
 import holidays
 import pandas as pd
 
+FEATURES = ["hour", "weekday", "month", "holiday", "lag_24h", "lag_168h"]
+
 
 def load_series(conn, series="load"):
     rows = conn.execute(
