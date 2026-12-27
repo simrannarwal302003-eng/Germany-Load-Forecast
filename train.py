@@ -1,10 +1,11 @@
 """Compare a simple baseline with models."""
 import pandas as pd
 import psycopg
+from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error
 
 from db import connect
-from features import add_features, load_csv, load_series
+from features import FEATURES, add_features, load_csv, load_series
 
 TEST_DAYS = 90
 
@@ -37,6 +38,10 @@ def main():
     train, test = split_by_time(table)
     print(f"train: {len(train)} hours, test: {len(test)} hours")
     print("baseline: last week", score(test["load"], test["lag_168h"]))
+
+    model = LinearRegression()
+    model.fit(train[FEATURES], train["load"])
+    print("linear regression", score(test["load"], model.predict(test[FEATURES])))
 
 
 if __name__ == "__main__":
