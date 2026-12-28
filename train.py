@@ -1,6 +1,10 @@
-"""Compare a simple baseline with models."""
+"""Compare a simple baseline with two models and save the best one."""
+from pathlib import Path
+
+import joblib
 import pandas as pd
 import psycopg
+from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error
 
@@ -33,15 +37,31 @@ def get_table():
         return load_csv()
 
 
-def main():
-    table = add_features(get_table()).dropna()
-    train, test = split_by_time(table)
+def evaluate(table):
+    train, test = split_by_time(table.dropna())
     print(f"train: {len(train)} hours, test: {len(test)} hours")
-    print("baseline: last week", score(test["load"], test["lag_168h"]))
+    results = {"baseline: last week": score(test["load"], test["lag_168h"])}
+    models = {
+        "linear regression": LinearRegression(),
+        "gradient boosting": HistGradientBoostingRegressor(random_state=42),
+    }
+    for name, model in models.items():
+        model.fit(train[FEATURES], train["load"])
+        results[name] = score(test["load"], model.predict(test[FEATURES]))
+    return pd.DataFrame(results).T, models
 
-    model = LinearRegression()
-    model.fit(train[FEATURES], train["load"])
-    print("linear regression", score(test["load"], model.predict(test[FEATURES])))
+
+def main():
+    table = add_features(get_table())
+    results, models = evaluate(table)
+    print(results)
+    best = results["MAE (MWh)"].drop("baseline: last week").idxmin()
+    model = models[best]
+    data = table.dropna()
+    model.fit(data[FEATURES], data["load"])  # retrain on all data
+    Path("models").mkdir(exist_ok=True)
+    joblib.dump({"name": best, "model": model}, "models/model.joblib")
+    print(f"Saved {best} to models/model.joblib")
 
 
 if __name__ == "__main__":
