@@ -61,7 +61,7 @@ if __name__ == "__main__":
     import pandas as pd
 
     end = datetime.now(UTC)
-    start = datetime(end.year - 1, end.month, end.day, tzinfo=UTC)
+    start = datetime(2023, 1, 1, tzinfo=UTC)  # several years, so every season is seen more than once
     rows = get_range(SERIES["load"], start, end)
     table = pd.DataFrame(rows, columns=["time", "load_mwh"])
     Path("data").mkdir(exist_ok=True)
