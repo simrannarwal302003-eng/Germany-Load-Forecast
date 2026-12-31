@@ -30,8 +30,8 @@ months had hardly been seen in training. Going back to 2023 fixed that.
 
 Patterns in the data:
 - Demand is lowest at 2-3 am and highest late morning, with a second peak around 6 pm (German time).
-- Weekends are clearly lower than weekdays, Sundays most of all, and public holidays are about 16% lower than normal days.
-- Winter demand is about 23% higher than summer demand.
+- Weekends are clearly lower than weekdays, Sundays most of all, and public holidays are about 18% lower than normal days.
+- Winter demand is about 18% higher than summer demand.
 
 Biggest errors: the five worst test days were 24 Dec 2026 (mean error 7,200 MWh), 28 Dec 2026 (5,500 MWh), 28 Nov 2026 (3,500 MWh), 7 Dec 2026 (3,300 MWh) and 21 Dec 2026 (3,200 MWh); none was a public holiday, but two (24 and 28 Dec) fall between Christmas Eve and New Year.
 
